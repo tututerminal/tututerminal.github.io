@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutu Terminal — AI agents for finance</title>
+  <meta name="description" content="AI agents for finance — built in the open. Weekly builds and honest experiments at the intersection of finance and AI.">
+  <meta property="og:title" content="Tutu Terminal">
+  <meta property="og:description" content="AI agents for finance — built in the open.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tututerminal.github.io">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e14'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='18' font-weight='700' fill='%2300d4aa' text-anchor='middle'%3E%26gt;_%3C/text%3E%3C/svg%3E">
+
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --bg-2: #151b23;
+      --line: #1f2937;
+      --text: #d1d5db;
+      --muted: #6b7280;
+      --primary: #00d4aa;
+      --warn: #ef4444;
+      --mono: 'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .grid-bg {
+      position: fixed; inset: 0; pointer-events: none; opacity: 0.25;
+      background-image:
+        linear-gradient(to right, var(--line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+      background-size: 80px 80px;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+
+    /* nav status bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 14px;
+      background: var(--bg-2);
+      margin-bottom: 56px;
+    }
+    .topbar .dots { display: flex; gap: 6px; }
+    .topbar .dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .topbar .dots span:nth-child(1) { background: var(--warn); }
+    .topbar .dots span:nth-child(2) { background: #f59e0b; }
+    .topbar .dots span:nth-child(3) { background: var(--primary); }
+    .topbar .status { letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* hero */
+    .hero {
+      margin-bottom: 80px;
+    }
+    .brand {
+      font-size: clamp(40px, 8vw, 96px);
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .cursor {
+      display: inline-block;
+      width: 0.55em;
+      height: 0.9em;
+      background: var(--primary);
+      vertical-align: -0.05em;
+      margin-left: 0.06em;
+      animation: blink 1.1s steps(2) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .tagline {
+      font-size: clamp(16px, 2.4vw, 24px);
+      color: var(--text);
+      margin: 24px 0 0;
+      max-width: 640px;
+    }
+    .subtagline {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 16px 0 0;
+      max-width: 640px;
+    }
+
+    .cta-row {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-top: 36px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none !important;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--bg);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: #00f0c0;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* sections */
+    .section {
+      margin-top: 80px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+    .section h2 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 0 0 24px;
+    }
+    .section h2::before {
+      content: "// ";
+      color: var(--primary);
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 640px) { .pillars { grid-template-columns: 1fr; } }
+    .pillar {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 20px;
+      background: var(--bg-2);
+      transition: border-color 0.12s ease;
+    }
+    .pillar:hover {
+      border-color: var(--primary);
+    }
+    .pillar .label {
+      font-size: 11px;
+      color: var(--primary);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .pillar .title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+    .pillar .desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* newsletter */
+    .newsletter {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 24px;
+    }
+    .newsletter p { margin: 0 0 16px; color: var(--text); }
+    .nl-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .nl-row input {
+      flex: 1; min-width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 14px;
+    }
+    .nl-row input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .soon {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 14px;
+    }
+
+    /* links list */
+    .link-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .link-list a {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px;
+    }
+    .link-list a:hover {
+      border-color: var(--primary);
+      text-decoration: none;
+      background: var(--bg-2);
+    }
+    .link-list a span { color: var(--muted); font-size: 11px; }
+
+    footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <div class="container">
+
+    <div class="topbar">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="status">tutu@terminal — ~/channel</div>
+      <div>v0.1</div>
+    </div>
+
+    <section class="hero">
+      <h1 class="brand">&gt; TUTU TERMINAL<span class="cursor"></span></h1>
+      <p class="tagline">AI agents for finance — built in the open.</p>
+      <p class="subtagline">Weekly builds and honest experiments at the intersection of finance and AI. Every project is open source. Every backtest is honest. Every failure gets the same airtime as the wins.</p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://youtube.com/@tututerminal" target="_blank" rel="noopener">▶ Subscribe on YouTube</a>
+        <a class="btn btn-ghost" href="https://github.com/tututerminal" target="_blank" rel="noopener">View the code →</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>what you'll find here</h2>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="label">▸ build</div>
+          <h3 class="title">Build-alongs</h3>
+          <p class="desc">Ship a working AI agent in under 20 minutes. Code on GitHub.</p>
+        </div>
+        <div class="pillar">
+          <div class="label">▸ test</div>
+          <h3 class="title">Honest experiments</h3>
+          <p class="desc">What happens when these tools meet real money. Real numbers, real losses.</p>
+        </div>
+        <div class="pillar">
+          <div class="label">▸ explain</div>
+          <h3 class="title">Concept explainers</h3>
+          <p class="desc">The math that matters. No fluff, no jargon walls.</p>
+        </div>
+        <div class="pillar">
+          <div class="label">▸ review</div>
+          <h3 class="title">Tool reviews</h3>
+          <p class="desc">What's worth your API budget. What isn't.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>stay in the loop</h2>
+      <div class="newsletter">
+        <p>Weekly recap in your inbox. Builds, results, and what I learned. No spam — unsubscribe anytime.</p>
+        <form class="nl-row" action="#" onsubmit="event.preventDefault(); alert('Newsletter signup coming soon — subscribe on YouTube in the meantime.');">
+          <input type="email" placeholder="you@domain.com" aria-label="email">
+          <button class="btn btn-primary" type="submit">▸ subscribe_</button>
+        </form>
+        <div class="soon">// newsletter launching soon</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>find me</h2>
+      <div class="link-list">
+        <a href="https://youtube.com/@tututerminal" target="_blank" rel="noopener">YouTube <span>@tututerminal</span></a>
+        <a href="https://github.com/tututerminal" target="_blank" rel="noopener">GitHub <span>@tututerminal</span></a>
+        <a href="https://x.com/tututerminal" target="_blank" rel="noopener">X <span>@tututerminal</span></a>
+      </div>
+    </section>
+
+    <footer>
+      <div>© Tutu Terminal · No financial advice · Built in the open</div>
+      <div>[ status: <span style="color: var(--primary)">RUNNING</span> ]</div>
+    </footer>
+
+  </div>
+</body>
+</html>
